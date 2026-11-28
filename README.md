@@ -1,2 +1,3 @@
-# docassemble-SongwriterSplitSheet
-A docassemble project for SongwriterSplitSheet.
+# docassemble.SongwriterSplitSheet
+
+A docassemble extension.

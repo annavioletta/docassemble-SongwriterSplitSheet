@@ -1,0 +1,767 @@
+---
+include:
+  - docassemble.AssemblyLine:assembly_line.yml
+---
+metadata:
+  title: >-
+    Songwriter split sheet
+  short title: >-
+    Songwriter split sheet
+  description: |-
+    A guided interview for people who wrote a song together. It explains the basic copyright rules in plain language, records who wrote what and what share each writer owns, and produces a signed, time-stamped split sheet that is emailed to every writer.
+  can_I_use_this_form: |
+    Use this if you wrote an original song with at least one other person, and you want to put in writing who wrote it and what share each of you owns.
+
+    This covers the song only (the words and the music). It does not cover a recording of the song.
+  before_you_start: |
+    Do this together, in the same room or on a video call. Have every writer's email address ready.
+  when_you_are_finished: |
+    Every writer gets the same signed copy by email. The last page of the document explains what to do before you record, mix, or release the song.
+  efiling_enabled: False
+  integrated_efiling: False
+  integrated_email_filing: False
+  requires_notarization: False
+  unlisted: False
+  landing_page_url: >-
+    https://courtformsonline.org/
+  maturity: development
+  estimated_completion_minutes: ""
+  estimated_completion_delta: ""
+  LIST_topics:
+    - "CO-00-00-00-00"
+  tags:
+    - "CO-00-00-00-00"
+  authors:
+    - Anna Gargiulo
+  original_form: []
+  original_form_published_on: ""
+  allowed_courts: []
+  typical_role: "unknown"
+  al_weaver_version: "2.5.0"
+  generated_on: "2026-11-23"
+  languages:
+    - en
+  jurisdiction: "NAM-US-US"
+  review_date: 2026-11-23
+  form_titles:
+    - Songwriter split sheet
+  form_numbers: []
+  update_notes: ""
+---
+code: |
+  AL_DEFAULT_COUNTRY = "US"
+---
+code: |
+  AL_DEFAULT_STATE = "MA"
+---
+code: |
+  github_repo_name = 'docassemble-SongwriterSplitSheet'
+  github_user = 'annavioletta'
+---
+template: interview_short_title
+content: |
+  Record your songwriting contributions clearly
+---
+code: |
+  al_form_type = "other_form"
+---
+id: alweaver assemblyline settings
+initial: True
+code: |
+  al_next_steps_enabled = False
+  al_next_steps_intro_prompt = 'Record your songwriting contributions clearly'
+  al_next_steps_title = 'Songwriter split sheet'
+  al_next_steps_document_title = 'split_sheet'
+  al_next_steps_document_purpose = 'agreement'
+  al_next_steps_help_organization = 'Volunteer Lawyers for the Arts'
+  al_next_steps_help_url = 'https://www.vlany.org'
+  al_next_steps_generate_qr_code = False
+  al_next_steps_what_happens_next = ''
+  al_next_steps_what_can_decision_maker_do = ''
+  al_next_steps_what_happens_if_i_win = ''
+---
+objects:
+  - users: ALPeopleList.using(there_are_any=True, minimum_number=2, complete_attribute='complete')
+---
+sections:
+  - the_song: The song
+  - the_writers: The writers
+  - contributions: Who wrote what
+  - shares: Shares
+  - decisions: Decisions
+  - signing: Sign
+  - review_songwriter_split_sheet: Review your answers
+---
+#################### Interview order #####################
+comment: |
+  This block controls the order of the screens.
+id: interview_order_songwriter_split_sheet
+mandatory: True
+code: |
+  nav.set_section("the_song")
+  intro_acknowledged
+  two_copyrights_explained
+  song_title
+  if song_is_original != "original":
+    not_original_screen
+  set_progress(15)
+  nav.set_section("the_writers")
+  users.gather()
+  writer_names_now = [w.name.full() for w in users]
+  if credited_writer_names != writer_names_now:
+    undefine("registration_rule", "registering_writer", "credit_line")
+    credited_writer_names = writer_names_now
+  set_progress(35)
+  nav.set_section("contributions")
+  joint_authorship_explained
+  for writer in users:
+    writer.contribution_statement
+  set_progress(55)
+  nav.set_section("shares")
+  split_choice
+  if split_choice == "not_yet":
+    not_agreed_screen
+  if split_choice == "equal":
+    equal_share = round(100.0 / len(users), 2)
+    for writer in users:
+      writer.share = equal_share
+    users[0].share = round(100.0 - equal_share * (len(users) - 1), 2)
+  else:
+    shares_missing = len([w for w in users if not hasattr(w, "share")]) > 0
+    if shares_missing or abs(sum([float(w.share) for w in users]) - 100.0) > 0.01:
+      undefine("split_choice")
+      split_choice
+  for writer in users:
+    if float(writer.share) == int(float(writer.share)):
+      writer.share = int(float(writer.share))
+    else:
+      writer.share = round(float(writer.share), 2)
+  total_share
+  set_progress(70)
+  nav.set_section("decisions")
+  license_rule
+  registration_rule
+  recording_explained
+  set_progress(85)
+  nav.set_section("signing")
+  read_aloud_done
+  for writer in users:
+    writer.signature
+  signature_date
+  signed_stamp
+  document_reference
+  copies_emailed
+  set_progress(100)
+  songwriter_split_sheet_download
+---
+#################### Tap-to-define words #####################
+terms:
+  split sheet: |
+    A short written agreement that lists a song's writers and the share of the song each one owns.
+  joint authors: |
+    The law's name for people who write one song together. Each joint author co-owns the whole song.
+  PRO: |
+    Short for performing rights organization. In the United States these are ASCAP, BMI, SESAC, and GMR. A PRO collects money when a song is played in public, such as on the radio, in a venue, or on a streaming service, and pays it to the writers. You do not need to join one to own your song. Many writers join later, when a song starts getting played.
+  IPI number: |
+    An ID number that a PRO gives a writer when they join, so that royalties reach the right person. A writer who has not joined a PRO does not have one yet.
+  non-exclusive: |
+    A non-exclusive permission lets someone use the song while the writers stay free to let other people use it too. An exclusive permission means only that one person or company may use it.
+---
+#################### Screens #####################
+id: songwriter split sheet intro
+continue button field: split_sheet_welcome_seen
+continue button label: Get started
+question: |
+  So, you wrote a song together!
+subquestion: |
+  Now let's put in writing:
+
+  - Who helped write the song.
+  - What each person contributed.
+  - How much of the song each person owns.
+
+  Along the way, we'll explain the basics of copyright ownership and authorship.
+
+    At the end, everyone will sign the agreement and receive a copy by email. This agreement is called a {split sheet}.
+
+  <div class="alert alert-warning" role="alert"><strong>This is not a copyright registration.</strong> It is your own signed record of who wrote the song and who owns what. If you would like to register your copyright with the U.S. Copyright Office, you must do that separately, at <a href="https://eservice.eco.loc.gov/" target="_blank" rel="noopener">eCO, the Office's online registration system</a>.</div>
+---
+id: before you begin
+question: |
+  Before you begin
+subquestion: |
+  <i class="fas fa-users"></i> **Do this together**
+
+  Be in the same room or on a video call where one person shares their screen.
+
+  <i class="fas fa-envelope"></i> **Have everyone's email address ready**
+
+  <hr>
+
+  **A quick legal note**
+
+  This tool explains the law but does not give legal advice. Using this tool does not create a lawyer-client relationship.
+
+  If a record label, publisher, or manager is already involved with your song, talk to a lawyer before signing anything.
+fields:
+  - no label: before_you_start_agreed
+    datatype: checkboxes
+    choices:
+      - "We have all read this and are filling out this form together.": agreed
+    none of the above: False
+    minlength: 1
+    validation messages:
+      checkboxes minlength: Please check the box to continue.
+      checkbox minlength: Please check the box to continue.
+---
+id: intro is done
+code: |
+  split_sheet_welcome_seen
+  if song_is_finished != "finished":
+    not_finished_screen
+  if song_is_original != "original":
+    not_original_screen
+  before_you_start_agreed
+  intro_acknowledged = True
+---
+id: song is finished
+question: |
+  Is the song finished?
+subquestion: |
+  This tool is for songs that are done being written. **By "done," we mean the lyrics, the music, and the structure are complete.** The song does not need to be recorded, mixed, or mastered.
+fields:
+  - no label: song_is_finished
+    datatype: radio
+    choices:
+      - "Yes. We are done writing it.": finished
+      - "Not yet. We are still writing it.": in_progress
+---
+id: not finished
+event: not_finished_screen
+question: |
+  Come back when the song is finished
+subquestion: |
+  A split sheet makes a record of what each writer contributed to the song and what share each writer owns. It works best once the song is done.
+
+  Until then:
+
+  - Keep your voice memos, drafts, and notes. They show when each part was created.
+
+  ${ action_button_html(url_action('change_finished_answer'), label='Go back and change my answer', color='primary', size='md') }
+---
+event: change_finished_answer
+code: |
+  undefine("song_is_finished")
+---
+id: two copyrights
+continue button field: two_copyrights_explained
+question: |
+  Copyright: The song vs. the recording
+subquestion: |
+  When you write and record a song, there are two separate copyrights:
+
+  **1. Copyright in the song (musical composition)**
+
+  This protects the music and lyrics you write.
+
+  **2. Copyright in the recording (sound recording)**
+
+  This protects a particular recording of your song. 
+  
+  For example, if you go to a studio to record your song, the people who perform or produce the recording may also have copyright ownership rights in that recording.
+
+  <hr>
+
+  **This tool helps protect your copyright ownership in the song, not the recording.**
+
+  Your finished split sheet will include a Next Steps page explaining what to get in writing when working with people who record, mix, or master your song.
+---
+id: song information
+question: |
+  Tell us about the song
+subquestion: |
+  **Copyright protection begins automatically** when you first write down or record your original music or lyrics. Even a voice memo on your phone counts.
+
+  You do not need to register your song for copyright protection to begin. **However, registering your song with the U.S. Copyright Office creates a public record of your copyright claim and gives you important legal benefits if someone uses your song without permission.**
+
+fields:
+  - label: Song title
+    field: song_title
+    label above field: True
+  - label: Other titles (if any)
+    field: song_alternate_titles
+    required: False
+    hint: Previous or working titles
+    label above field: True
+  - label: Date you first wrote down or recorded any part of the song
+    field: session_date
+    datatype: date
+    max: ${ today().format("yyyy-MM-dd") }
+    under text: An approximate date is fine.
+    label above field: True
+  - label: How did you first capture it? (optional)
+    field: first_capture_method
+    required: False
+    hint: Voice memo on a phone, notes app, notebook, demo recording
+    under text: Keep that original file or page. It helps show when the song was created.
+    label above field: True
+  - label: Date you finished writing the song
+    field: song_finished_date
+    datatype: date
+    max: ${ today().format("yyyy-MM-dd") }
+    label above field: True
+  - label: Where did you write the song?
+    field: session_place
+    required: False
+    hint: City, studio, online, or multiple locations
+    label above field: True
+validation code: |
+  if song_finished_date and song_finished_date < session_date:
+    validation_error("The finish date can't be earlier than the date you first wrote the song down.", field="song_finished_date")
+---
+id: song is original
+question: |
+  Is every part of this song yours?
+subquestion: |
+  You can only own your original creation. If your song uses part of someone else's song, such as a sample, a melody, or lyrics, that owner has rights in your song too.
+fields:
+  - no label: song_is_original
+    datatype: radio
+    choices:
+      - "Yes. We wrote all of it ourselves.": original
+      - "No. It uses a sample or another part of someone else's song.": sample
+      - "No. It is a cover of someone else's song.": cover
+---
+id: not original
+event: not_original_screen
+question: |
+  This tool is not the right fit for this song
+subquestion: |
+  % if song_is_original == "cover":
+  A cover is your version of a song that someone else wrote. The original writers still own that song, so there are no writer shares for you to divide.
+
+  You can still own your **recording** of a cover, but releasing it usually takes a license for the song.
+  % else:
+  When a song uses a sample or another part of someone else's song, you need permission from that song's owners, and they usually ask for a share of the new song.
+
+  That deal should be worked out before you divide the rest among yourselves.
+  % endif
+
+  This is a good moment to talk to a lawyer. Many states have a Volunteer Lawyers for the Arts program that helps musicians for free or at low cost.
+
+  ${ action_button_html(url_action('change_song_answer'), label='Go back and change my answer', color='primary', size='md') }
+---
+event: change_song_answer
+code: |
+  undefine("song_is_original")
+---
+id: writer names
+sets:
+  - users[i].name.first
+  - users[i].name.last
+  - users[i].name.middle
+question: |
+  Who is the ${ ordinal(i) } writer?
+subquestion: |
+  % if i == 0:
+  Start with any one of you. You will add the other writers next.
+
+  % endif
+  Use legal names here. You can add a stage name on the next screen.
+fields:
+  - code: |
+      users[i].name_fields(show_suffix=False)
+---
+id: writer details
+question: |
+  A few details for ${ users[i].name.first }
+subquestion: |
+  ${ users[i].name.first } gets a signed copy at this email address, so use one they check.
+
+  The last two questions are optional. They ask about a {PRO} and an {IPI number}. Tap either word to see what it means. You do not need either one to own your song.
+fields:
+  - label: Email address
+    field: users[i].email
+    datatype: email
+  - label: Stage name or professional name
+    field: users[i].professional_name
+    required: False
+  - label: PRO, if any
+    field: users[i].pro
+    choices:
+      - None yet
+      - ASCAP
+      - BMI
+      - SESAC
+      - GMR
+    default: None yet
+  - label: IPI number, if any
+    field: users[i].ipi
+    required: False
+---
+id: writer is complete
+code: |
+  users[i].name.first
+  users[i].pro
+  users[i].complete = True
+---
+id: another writer
+question: |
+  Did anyone else write this song with you?
+subquestion: |
+  So far: **${ comma_and_list(users.complete_elements()) }**
+
+  Add someone only if they wrote part of the words or the music. Do **not** add someone who only:
+
+  - played or sang on it,
+  - recorded, mixed, or mastered it,
+  - gave ideas or feedback, or
+  - paid for the session.
+
+  We explain why in a moment.
+fields:
+  - no label: users.there_is_another
+    datatype: yesnoradio
+---
+id: joint authorship
+continue button field: joint_authorship_explained
+question: |
+  Who counts as a writer?
+subquestion: |
+  **The rule:** When people write a song together and mean for their parts to become one song, the law calls them {joint authors}. Each one co-owns the **whole** song, not just the part they wrote.
+
+  **What counts:** writing words or music that end up in the song, such as lyrics, a melody, a chord pattern, or a beat.
+
+  **What does not count by itself:** an idea, a title, a suggestion, feedback, picking the key or tempo, or paying for studio time.
+
+  **Talk before you type.** On the next screens, each writer says what they wrote. Agree out loud first. Then type it in that writer's own words.
+---
+id: writer contribution
+question: |
+  What did ${ users[i].name.first } write?
+subquestion: |
+  ${ users[i].name.first } should answer this one. Be specific. If there is ever a disagreement, this is the part people will read.
+fields:
+  - label: Check everything ${ users[i].name.first } wrote
+    field: users[i].contribution_types
+    datatype: checkboxes
+    choices:
+      - Lyrics: lyrics
+      - Melody: melody
+      - Chords or harmony: chords or harmony
+      - The beat or instrumental track: the beat or instrumental track
+      - Something else in the song: other parts of the song
+    none of the above: False
+    minlength: 1
+  - label: In ${ users[i].name.first }'s own words, what did you write?
+    field: users[i].contribution_statement
+    input type: area
+    hint: I wrote the chorus melody and the second verse.
+---
+id: shares
+question: |
+  How will you split ownership of the song?
+subquestion: |
+  **The rule:** If co-writers never agree on shares, the law treats every writer as an equal owner. It does not matter who wrote more. You can agree to different shares, and you should put that agreement in writing. That is what this screen does.
+fields:
+  - no label: split_choice
+    datatype: radio
+    choices:
+      - Equal shares for every writer: equal
+      - Different shares that we set ourselves: custom
+      - We have not agreed yet: not_yet
+  - note: |
+      Type each writer's share as a percent. The shares have to add up to 100.
+    show if:
+      variable: split_choice
+      is: custom
+  - code: |
+      [{"label": w.name.full(), "field": "users[" + str(n) + "].share", "datatype": "number", "min": 0, "max": 100, "show if": {"variable": "split_choice", "is": "custom"}} for n, w in enumerate(users)]
+validation code: |
+  if split_choice == "custom":
+    share_total = 0.0
+    for w in users:
+      if hasattr(w, "share") and w.share is not None:
+        share_total += float(w.share)
+    if abs(share_total - 100.0) > 0.01:
+      validation_error("Those shares add up to " + ("%g" % round(share_total, 2)) + ". They have to add up to 100.")
+---
+id: not agreed
+event: not_agreed_screen
+question: |
+  Pause here and talk it over
+subquestion: |
+  You are not ready to sign yet, and that is fine. It is much easier to agree on shares now than after a song starts earning money.
+
+  Some ways writers decide:
+
+  - **Equal shares.** Common for bands and for people who write together often. It is also what the law assumes if you never agree.
+  - **Half for the words, half for the music.** Each half is divided among the people who wrote it.
+  - **By contribution.** Talk through who wrote which parts, and agree on numbers that feel fair to everyone.
+
+  The law does not pick a "correct" split. The right one is the one every writer agrees to.
+
+  ${ action_button_html(url_action('retry_shares'), label='We are ready to set shares', color='primary', size='md') }
+---
+event: retry_shares
+code: |
+  undefine("split_choice")
+---
+code: |
+  total_share = 100
+---
+code: |
+  credited_writer_names = []
+---
+id: licensing rule
+question: |
+  Who can say yes when someone wants to use the song?
+subquestion: |
+  **The rule:** Unless co-writers agree otherwise, any one writer can give someone permission to use the song without asking the others, as long as the permission is {non-exclusive} and the money is shared with every writer. No writer can give an exclusive deal alone.
+
+  Choose the rule you want for this song. Either way, the money is divided by the shares you just set.
+fields:
+  - no label: license_rule
+    datatype: radio
+    choices:
+      - "The big uses need everyone. Film, TV, ads, video games, samples, and any exclusive deal need a yes from every writer. Any writer can approve smaller uses, and must tell the others.": all
+      - "Any writer can approve a non-exclusive use alone, and must tell the others. Only an exclusive deal needs everyone. This is what the law assumes if you do not choose.": any
+---
+id: registration and credit
+question: |
+  Registering the song and getting credit
+subquestion: |
+  **The rule:** You own the copyright without registering it. But you have to register the song with the U.S. Copyright Office before you can sue someone for copying it, and registering early gives you more ways to recover money. One registration can list every writer.
+fields:
+  - label: Who will register the song?
+    field: registration_rule
+    datatype: radio
+    choices:
+      - "One of us will do it for everyone.": one
+      - "No one is assigned. Any of us can do it, as long as every writer is listed.": each
+  - label: Who will do it?
+    field: registering_writer
+    code: |
+      [w.name.full() for w in users]
+    show if:
+      variable: registration_rule
+      is: one
+  - label: How should the writing credit read?
+    field: credit_line
+    default: "Written by ${ comma_and_list(users.complete_elements()) }"
+---
+id: recording explained
+continue button field: recording_explained
+question: |
+  One more thing before you sign: the recording
+subquestion: |
+  **The rule:** The recording is its own copyright. Anyone who helps create it, such as a producer, an engineer, or a session player, may be able to claim part of it unless they sign something that says otherwise.
+
+  What you sign today covers the song only.
+
+  Your document ends with a **Next Steps** page. It shows what to get in writing from anyone who records, mixes, or masters this song, before you release it.
+---
+id: read aloud
+continue button field: read_aloud_done
+continue button label: We all agree
+question: |
+  Read this out loud before you sign
+subquestion: |
+  **Song:** ${ song_title }
+
+  **Writers and shares**
+
+  % for writer in users:
+  - **${ writer.name.full() }: ${ writer.share }%.** Wrote ${ comma_and_list(writer.contribution_types.true_values()) }. "${ single_paragraph(writer.contribution_statement) }"
+  % endfor
+
+  **Saying yes to uses of the song**
+
+  % if license_rule == "all":
+  The big uses need a yes from every writer. Any writer can approve smaller uses.
+  % else:
+  Any writer can approve a non-exclusive use. Only an exclusive deal needs everyone.
+  % endif
+
+  **Registering the song**
+
+  % if registration_rule == "one":
+  ${ registering_writer } will register it for everyone.
+  % else:
+  Any writer can register it, as long as every writer is listed.
+  % endif
+
+  **Writing credit:** ${ credit_line }
+
+  **Read the full document.** This is exactly what you are about to sign.
+
+  ${ al_user_bundle.as_pdf(key='preview') }
+
+  If anything is wrong, fix it now. After everyone signs, it cannot be changed here.
+
+  ${ action_button_html(url_action('review_songwriter_split_sheet'), label='Change something', color='secondary', size='md') }
+
+  Next, each writer signs on this screen, one at a time. On a video call, the person sharing their screen can give each writer remote control so they can sign.
+---
+id: writer signature
+question: |
+  ${ users[i].name.full() }, sign here
+subquestion: |
+  By signing, I confirm that what this document says about what I wrote and what I own is true, and I agree to its terms.
+signature: users[i].signature
+under: |
+  ${ users[i].name.full() }
+---
+code: |
+  signature_date = today()
+---
+code: |
+  signed_stamp = format_datetime(current_datetime(), "MMMM d, yyyy 'at' h:mm a zzz")
+---
+code: |
+  import secrets
+  document_reference = secrets.token_hex(4).upper()
+---
+code: |
+  writer_emails = comma_and_list([w.email for w in users])
+  signed_split_sheet = al_user_bundle.as_pdf(key='final')
+  copies_emailed = send_email(to=[w.email for w in users], template=split_sheet_email, attachments=[signed_split_sheet])
+---
+template: split_sheet_email
+subject: |
+  Signed split sheet for "${ song_title }"
+content: |
+  Hello,
+
+  Attached is the signed Songwriter Split Sheet for "${ song_title }".
+
+  It was signed by ${ comma_and_list(users.complete_elements()) } on ${ signed_stamp }. Reference: ${ document_reference }.
+
+  Keep this email. It is your record of who wrote the song and what share each writer owns. Every writer received this same copy.
+
+  This message was sent by an automated tool. It is legal information, not legal advice.
+---
+#################### Review screens #####################
+id: songwriter split sheet review screen
+event: review_songwriter_split_sheet
+question: |
+  Change your answers
+subquestion: |
+  Tap **Edit** next to what you want to change. When you are done, tap **Resume**.
+review:
+  - Edit: song_title
+    button: |
+      **The song**
+
+      ${ song_title }
+  - Edit: users.revisit
+    button: |
+      **The writers and what each one wrote**
+
+      % for writer in users:
+      - ${ writer.name.full() }
+      % endfor
+  - Edit: split_choice
+    button: |
+      **Shares**
+
+      % if split_choice == "equal":
+      Equal shares for every writer
+      % elif split_choice == "custom":
+      Shares that you set yourselves
+      % else:
+      Not agreed yet
+      % endif
+  - Edit: license_rule
+    button: |
+      **Saying yes to uses of the song**
+
+      % if license_rule == "all":
+      The big uses need every writer
+      % else:
+      Any writer can approve a non-exclusive use
+      % endif
+  - Edit: registration_rule
+    button: |
+      **Registration and credit**
+
+      ${ credit_line }
+---
+id: edit users
+continue button field: users.revisit
+question: |
+  The writers
+subquestion: |
+  ${ users.table }
+
+  ${ users.add_action() }
+---
+table: users.table
+rows: users
+columns:
+  - Writer: |
+      row_item.name.full() if hasattr(row_item.name, "first") else ""
+  - Email: |
+      row_item.email if hasattr(row_item, "email") else ""
+  - What they wrote: |
+      row_item.contribution_statement if hasattr(row_item, "contribution_statement") else ""
+edit:
+  - name.first
+  - pro
+  - contribution_statement
+confirm: True
+---
+#################### Final screen #####################
+id: download songwriter_split_sheet
+event: songwriter_split_sheet_download
+back button: False
+question: |
+  Signed. Your split sheet is done.
+subquestion: |
+  % if copies_emailed:
+  A signed copy was emailed to every writer: ${ writer_emails }.
+  % else:
+  The email could not be sent. Download the document below and send it to every writer yourself.
+  % endif
+
+  - **Signed:** ${ signed_stamp }
+  - **Reference:** ${ document_reference }
+
+  Download a copy now as well, and keep it somewhere safe.
+
+  ${ al_user_bundle.download_list_html() }
+
+  ${ al_user_bundle.send_button_html(show_editable_checkbox=False) }
+
+  **What to do next**
+
+  The last page of your document, **Next Steps**, explains what to get in writing before anyone records, mixes, or masters this song.
+progress: 100
+---
+#################### Documents #####################
+objects:
+  - songwriter_split_sheet_attachment: ALDocument.using(filename="songwriter_split_sheet", title=str(songwriter_split_sheet_attachment_title), enabled=True, has_addendum=False)
+---
+objects:
+  - al_user_bundle: ALDocumentBundle.using(elements=[songwriter_split_sheet_attachment], filename="songwriter_split_sheet", enabled=True, title=str(al_user_bundle_title))
+  - al_recipient_bundle: ALDocumentBundle.using(elements=[songwriter_split_sheet_attachment], filename="songwriter_split_sheet", enabled=True, title=str(al_recipient_bundle_title))
+---
+template: songwriter_split_sheet_attachment_title
+content: |
+  Songwriter split sheet
+---
+template: al_user_bundle_title
+content: |
+  All forms to download for your records
+---
+template: al_recipient_bundle_title
+content: |
+  All forms to file
+---
+attachment:
+  name: songwriter split sheet
+  filename: songwriter_split_sheet
+  variable name: songwriter_split_sheet_attachment[i]
+  skip undefined: True
+  docx template file: songwriter_split_sheet.docx
+  tagged pdf: True
