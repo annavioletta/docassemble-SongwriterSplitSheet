@@ -90,7 +90,6 @@ sections:
   - shares: Shares
   - decisions: Decisions
   - signing: Sign
-  - review_songwriter_split_sheet: Review your answers
 ---
 #################### Interview order #####################
 comment: |
@@ -161,7 +160,13 @@ terms:
   joint authors: |
     The law's name for people who write one song together. Each joint author co-owns the whole song.
   PRO: |
-    Short for performing rights organization. In the United States these are ASCAP, BMI, SESAC, and GMR. A PRO collects money when a song is played in public, such as on the radio, in a venue, or on a streaming service, and pays it to the writers. You do not need to join one to own your song. Many writers join later, when a song starts getting played.
+    Short for Performing Rights Organization. 
+    
+    A PRO helps songwriters and music publishers get paid when their songs are played on the radio, performed live, or streamed online. These payments are called performance royalties. 
+    
+    U.S. PROs include ASCAP, BMI, SESAC, and GMR. 
+    
+    You do not need to joing a PRO to own the copyright in your song. However, joining one can help you collect money when your music is played publicly. 
   IPI number: |
     An ID number that a PRO gives a writer when they join, so that royalties reach the right person. A writer who has not joined a PRO does not have one yet.
   non-exclusive: |
@@ -260,29 +265,41 @@ question: |
 subquestion: |
   When you write and record a song, there are two separate copyrights:
 
-  **1. Copyright in the song (musical composition)**
+  <div class="card mb-3">
+  <div class="card-body">
+  <p class="mb-2"><i class="fas fa-music"></i> <strong>1. The song (musical composition)</strong></p>
+  <p class="mb-0">This copyright protects the music and lyrics you write.</p>
+  </div>
+  </div>
 
-  This protects the music and lyrics you write.
-
-  **2. Copyright in the recording (sound recording)**
-
-  This protects a particular recording of your song. 
-  
-  For example, if you go to a studio to record your song, the people who perform or produce the recording may also have copyright ownership rights in that recording.
+  <div class="card mb-3">
+  <div class="card-body">
+  <p class="mb-2"><i class="fas fa-microphone"></i> <strong>2. The recording (sound recording)</strong></p>
+  <p class="mb-2">This copyright protects a particular recording of your song.</p>
+  <p class="mb-0">If you record your song in a studio, the performers and producers may also have copyright ownership rights in the recording.</p>
+  </div>
+  </div>
 
   <hr>
 
-  **This tool helps protect your copyright ownership in the song, not the recording.**
+  **This tool covers copyright ownership in the song, not the recording.**
 
-  Your finished split sheet will include a Next Steps page explaining what to get in writing when working with people who record, mix, or master your song.
+  We'll explain how to address recording ownership in your Next Steps page at the end of this guided form.
 ---
-id: song information
+id: copyright and registration
+continue button field: copyright_registration_explained
 question: |
-  Tell us about the song
+  Copyright protection and registration
 subquestion: |
-  **Copyright protection begins automatically** when you first write down or record your original music or lyrics. Even a voice memo on your phone counts.
+  **Copyright protection begins automatically when you first write down or record your original music or lyrics.** Even a voice memo on your phone counts.
 
   You do not need to register your song for copyright protection to begin. **However, registering your song with the U.S. Copyright Office creates a public record of your copyright claim and gives you important legal benefits if someone uses your song without permission.**
+---
+id: song information
+need:
+  - copyright_registration_explained
+question: |
+  Tell us about your song
 
 fields:
   - label: Song title
@@ -309,6 +326,7 @@ fields:
     field: song_finished_date
     datatype: date
     max: ${ today().format("yyyy-MM-dd") }
+    under text: An approximate date is fine. 
     label above field: True
   - label: Where did you write the song?
     field: session_place
@@ -323,7 +341,7 @@ id: song is original
 question: |
   Is every part of this song yours?
 subquestion: |
-  You can only own your original creation. If your song uses part of someone else's song, such as a sample, a melody, or lyrics, that owner has rights in your song too.
+  You can only own your **original creation**. If your song uses part of someone else's song, such as a sample, a melody, or lyrics, that owner has rights in your song too.
 fields:
   - no label: song_is_original
     datatype: radio
@@ -355,7 +373,30 @@ event: change_song_answer
 code: |
   undefine("song_is_original")
 ---
+id: who counts as a writer
+continue button field: writers_intro_seen
+question: |
+  Who counts as a writer?
+subquestion: |
+  Next, you'll add each person who contributed in writing the song.
+
+  **A writer is someone who wrote part of the words or the music.** That means the lyrics, the melody, a chord pattern, or a beat that ended up in the song.
+
+  <div class="alert alert-info" role="alert">
+  <p class="mb-2">Someone is <strong>not</strong> a writer just because they:</p>
+  <ul class="mb-0">
+  <li>played or sang on it,</li>
+  <li>recorded, mixed, or mastered it,</li>
+  <li>gave ideas or feedback, or</li>
+  <li>paid for the session.</li>
+  </ul>
+  </div>
+
+  Add **only** the writers. This tool is for songs with two or more writers.
+---
 id: writer names
+need:
+  - writers_intro_seen
 sets:
   - users[i].name.first
   - users[i].name.last
@@ -374,11 +415,11 @@ fields:
 ---
 id: writer details
 question: |
-  A few details for ${ users[i].name.first }
+  ${ users[i].name.first }'s contact and professional details
 subquestion: |
-  ${ users[i].name.first } gets a signed copy at this email address, so use one they check.
+  ${ users[i].name.first } will receive a signed copy of the agreement at the email address they list.
 
-  The last two questions are optional. They ask about a {PRO} and an {IPI number}. Tap either word to see what it means. You do not need either one to own your song.
+  The last two questions are optional. They ask about a {PRO} and an {IPI number}. Click on either word to see what it means. You do not need either one to own your song.
 fields:
   - label: Email address
     field: users[i].email
@@ -411,14 +452,7 @@ question: |
 subquestion: |
   So far: **${ comma_and_list(users.complete_elements()) }**
 
-  Add someone only if they wrote part of the words or the music. Do **not** add someone who only:
-
-  - played or sang on it,
-  - recorded, mixed, or mastered it,
-  - gave ideas or feedback, or
-  - paid for the session.
-
-  We explain why in a moment.
+  **Reminder:** a writer is someone who wrote part of the words or the music. Playing on it, recording it, giving feedback, or paying for the session does not make someone a writer.
 fields:
   - no label: users.there_is_another
     datatype: yesnoradio
@@ -426,21 +460,20 @@ fields:
 id: joint authorship
 continue button field: joint_authorship_explained
 question: |
-  Who counts as a writer?
+  Joint authorship and ownership
 subquestion: |
-  **The rule:** When people write a song together and mean for their parts to become one song, the law calls them {joint authors}. Each one co-owns the **whole** song, not just the part they wrote.
+  When two or more people make original creative contributions to a song and intend to combine those contributions into one song, they qualify as joint authors under copyright law.
 
-  **What counts:** writing words or music that end up in the song, such as lyrics, a melody, a chord pattern, or a beat.
+  **No one owns just the lyrics or just the melody. Each joint author owns a percentage share of the whole song.**
 
-  **What does not count by itself:** an idea, a title, a suggestion, feedback, picking the key or tempo, or paying for studio time.
+  In the next screens, each joint author will say what they wrote, and you'll set each author's share.
 
-  **Talk before you type.** On the next screens, each writer says what they wrote. Agree out loud first. Then type it in that writer's own words.
 ---
 id: writer contribution
 question: |
   What did ${ users[i].name.first } write?
 subquestion: |
-  ${ users[i].name.first } should answer this one. Be specific. If there is ever a disagreement, this is the part people will read.
+  ${ users[i].name.first } should answer this one. Be specific.
 fields:
   - label: Check everything ${ users[i].name.first } wrote
     field: users[i].contribution_types
@@ -462,7 +495,9 @@ id: shares
 question: |
   How will you split ownership of the song?
 subquestion: |
-  **The rule:** If co-writers never agree on shares, the law treats every writer as an equal owner. It does not matter who wrote more. You can agree to different shares, and you should put that agreement in writing. That is what this screen does.
+  **Unless you agree otherwise, co-authors own equal shares of the song.** For example, if there are two co-authors, each owns 50%, even if one contributed more than the other. 
+  
+  You can choose to divide ownership differently. If you do, it's important to put your agreement in writing.
 fields:
   - no label: split_choice
     datatype: radio
@@ -496,10 +531,9 @@ subquestion: |
   Some ways writers decide:
 
   - **Equal shares.** Common for bands and for people who write together often. It is also what the law assumes if you never agree.
-  - **Half for the words, half for the music.** Each half is divided among the people who wrote it.
   - **By contribution.** Talk through who wrote which parts, and agree on numbers that feel fair to everyone.
 
-  The law does not pick a "correct" split. The right one is the one every writer agrees to.
+  The right shares are the one every writer agrees to.
 
   ${ action_button_html(url_action('retry_shares'), label='We are ready to set shares', color='primary', size='md') }
 ---
@@ -513,25 +547,71 @@ code: |
 code: |
   credited_writer_names = []
 ---
-id: licensing rule
+id: licensing explained
+continue button field: licensing_explained
 question: |
-  Who can say yes when someone wants to use the song?
+  Giving others permission to use your song
 subquestion: |
-  **The rule:** Unless co-writers agree otherwise, any one writer can give someone permission to use the song without asking the others, as long as the permission is {non-exclusive} and the money is shared with every writer. No writer can give an exclusive deal alone.
+  Giving someone permission to use your song is called **licensing**.
 
-  Choose the rule you want for this song. Either way, the money is divided by the shares you just set.
+  Joint authors are co-owners of the copyright in the song unless they transfer their ownership rights to someone else.
+
+  <div class="card mb-3">
+  <div class="card-body">
+  <p class="mb-2"><strong>Non-exclusive license</strong></p>
+  <p class="mb-2">You give someone (such as a filmmaker, advertising agency, or another musician) permission to use your song, but others can still receive the same permission.</p>
+  <p class="mb-0"><strong>Default rule:</strong> Any one co-owner can grant this license without asking the other owners, but must share the profits with them.</p>
+  </div>
+  </div>
+
+  <div class="card mb-3">
+  <div class="card-body">
+  <p class="mb-2"><strong>Exclusive license</strong></p>
+  <p class="mb-2">You give someone (such as a filmmaker, advertising agency, or another musician) permission to use your song in a particular way. No one else, including you, can use the song in that same way for the duration of the license.</p>
+  <p class="mb-0"><strong>Default rule:</strong> All co-owners must agree to grant an exclusive license covering the song.</p>
+  </div>
+  </div>
+
+  You can agree to stricter rules about who can license your song.
+---
+id: licensing rule
+need:
+  - licensing_explained
+question: |
+  Who can license your song?
+subquestion: |
+  Decide who can give others permission to use your song under a non-exclusive license.
 fields:
   - no label: license_rule
     datatype: radio
     choices:
-      - "The big uses need everyone. Film, TV, ads, video games, samples, and any exclusive deal need a yes from every writer. Any writer can approve smaller uses, and must tell the others.": all
-      - "Any writer can approve a non-exclusive use alone, and must tell the others. Only an exclusive deal needs everyone. This is what the law assumes if you do not choose.": any
+      - "All co-owners must give permission.": all
+      - "Any co-owner can give permission without asking the others.": any
+  - note: |
+      <hr>
+
+      **Additional licensing rules (optional)**
+
+      You can also agree to place specific restrictions on how your song can be licensed.
+
+      <small>For example, you may want everyone's approval before the song is used in a film, advertisement, or political campaign.</small>
+  - no label: license_extra_rules
+    input type: area
+    required: False
+    hint: Enter any additional rules you all agree on.
+  - note: |
+      <hr>
+
+      **Regardless of your choice:**
+
+      All co-owners must approve exclusive licenses covering the entire song. Licensing profits will be divided according to your agreed ownership percentages.
 ---
 id: registration and credit
 question: |
   Registering the song and getting credit
 subquestion: |
-  **The rule:** You own the copyright without registering it. But you have to register the song with the U.S. Copyright Office before you can sue someone for copying it, and registering early gives you more ways to recover money. One registration can list every writer.
+  You own the copyright without registering it. But you have to register the song with the 
+  [U.S. Copyright Office](https://eservice.eco.loc.gov/) before you can sue someone for copying it, and registering early gives you more ways to recover money. One registration can list every writer.
 fields:
   - label: Who will register the song?
     field: registration_rule
@@ -555,11 +635,11 @@ continue button field: recording_explained
 question: |
   One more thing before you sign: the recording
 subquestion: |
-  **The rule:** The recording is its own copyright. Anyone who helps create it, such as a producer, an engineer, or a session player, may be able to claim part of it unless they sign something that says otherwise.
+  The recording is its own copyright. Anyone who helps create it, such as a producer, an engineer, or a session player, may be able to claim part of it unless they sign something that says otherwise.
 
-  What you sign today covers the song only.
+  **What you sign today covers the song only.**
 
-  Your document ends with a **Next Steps** page. It shows what to get in writing from anyone who records, mixes, or masters this song, before you release it.
+  Along with your signed split sheet agreement, you'll get a **Next Steps** guide. It shows what to get in writing from anyone who records, mixes, or masters this song, before you release it.
 ---
 id: read aloud
 continue button field: read_aloud_done
@@ -735,7 +815,7 @@ subquestion: |
 
   **What to do next**
 
-  The last page of your document, **Next Steps**, explains what to get in writing before anyone records, mixes, or masters this song.
+  Your **Next Steps** guide explains what to get in writing before anyone records, mixes, or masters this song.
 progress: 100
 ---
 #################### Documents #####################
