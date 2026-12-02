@@ -144,8 +144,9 @@ code: |
   set_progress(85)
   nav.set_section("signing")
   read_aloud_done
-  for writer in users:
-    writer.signature
+  if signing_method == "screen":
+    for writer in users:
+      writer.signature
   signature_date
   signed_stamp
   document_reference
@@ -176,18 +177,25 @@ terms:
 id: songwriter split sheet intro
 continue button field: split_sheet_welcome_seen
 continue button label: Get started
+terms:
+  green, underlined term: |
+    A short definition pops up, just like this one. Click anywhere else to close it.
 question: |
   So, you wrote a song together!
 subquestion: |
-  Now let's put in writing:
+  This tool helps you document **authorship and copyright ownership** of your song.
 
-  - Who helped write the song.
-  - What each person contributed.
-  - How much of the song each person owns.
+  Together, you'll put in writing:
 
-  Along the way, we'll explain the basics of copyright ownership and authorship.
+  - Who the authors of the song are.
+  - What each author contributed.
+  - What percentage of the copyright each author owns.
 
-    At the end, everyone will sign the agreement and receive a copy by email. This agreement is called a {split sheet}.
+  Having a written agreement can **help prevent future disagreements** about who wrote the song and who owns it.
+
+  Along the way, we'll explain the basics of copyright ownership and authorship. Click on any {green, underlined term} to see what it means.
+
+  At the end, everyone will sign the agreement and receive a copy by email. This agreement is called a {split sheet}.
 
   <div class="alert alert-warning" role="alert"><strong>This is not a copyright registration.</strong> It is your own signed record of who wrote the song and who owns what. If you would like to register your copyright with the U.S. Copyright Office, you must do that separately, at <a href="https://eservice.eco.loc.gov/" target="_blank" rel="noopener">eCO, the Office's online registration system</a>.</div>
 ---
@@ -229,7 +237,20 @@ code: |
   before_you_start_agreed
   intro_acknowledged = True
 ---
+id: copyright across borders
+continue button field: borders_explained
+question: |
+  Copyright across borders <i class="fas fa-globe"></i>
+subquestion: |
+  Copyright protection extends beyond the United States through an international agreement called the Berne Convention.
+
+  Even if you and your co-writers live in different countries, having a written record of authorship and copyright ownership can be useful.
+
+  This tool is based on U.S. copyright law. Rules about authorship, ownership, and the enforcement of agreements may differ in other countries.
+---
 id: song is finished
+need:
+  - borders_explained
 question: |
   Is the song finished?
 subquestion: |
@@ -549,17 +570,20 @@ code: |
 ---
 id: licensing explained
 continue button field: licensing_explained
+terms:
+  someone: |
+    For example: a filmmaker, an advertising agency, another musician, or any other person or company.
 question: |
   Giving others permission to use your song
 subquestion: |
   Giving someone permission to use your song is called **licensing**.
 
-  Joint authors are co-owners of the copyright in the song unless they transfer their ownership rights to someone else.
+  **Joint authors are considered co-owners of the copyright in the song** (unless they transfer their ownership rights to someone else.)
 
   <div class="card mb-3">
   <div class="card-body">
   <p class="mb-2"><strong>Non-exclusive license</strong></p>
-  <p class="mb-2">You give someone (such as a filmmaker, advertising agency, or another musician) permission to use your song, but others can still receive the same permission.</p>
+  <p class="mb-2">You give {someone} permission to use your song, but others can still receive the same permission.</p>
   <p class="mb-0"><strong>Default rule:</strong> Any one co-owner can grant this license without asking the other owners, but must share the profits with them.</p>
   </div>
   </div>
@@ -567,7 +591,7 @@ subquestion: |
   <div class="card mb-3">
   <div class="card-body">
   <p class="mb-2"><strong>Exclusive license</strong></p>
-  <p class="mb-2">You give someone (such as a filmmaker, advertising agency, or another musician) permission to use your song in a particular way. No one else, including you, can use the song in that same way for the duration of the license.</p>
+  <p class="mb-2">You give {someone} permission to use your song in a particular way. No one else, including you, can use the song in that same way for the duration of the license.</p>
   <p class="mb-0"><strong>Default rule:</strong> All co-owners must agree to grant an exclusive license covering the song.</p>
   </div>
   </div>
@@ -580,7 +604,12 @@ need:
 question: |
   Who can license your song?
 subquestion: |
-  Decide who can give others permission to use your song under a non-exclusive license.
+  Decide who can give others permission to use your song under a {non-exclusive license}.
+terms:
+  non-exclusive license: |
+    You give someone permission to use your song, but others can still receive the same permission.
+  exclusive license: |
+    You give a person or business permission to use your song in a particular way. No one else, including you, can use the song in that same way for the duration of the license.
 fields:
   - no label: license_rule
     datatype: radio
@@ -604,7 +633,7 @@ fields:
 
       **Regardless of your choice:**
 
-      All co-owners must approve exclusive licenses covering the entire song. Licensing profits will be divided according to your agreed ownership percentages.
+      All co-owners must approve {exclusive license|exclusive licenses} covering the entire song. Licensing profits will be divided according to your agreed ownership percentages.
 ---
 id: registration and credit
 question: |
@@ -645,8 +674,10 @@ id: read aloud
 continue button field: read_aloud_done
 continue button label: We all agree
 question: |
-  Read this out loud before you sign
+  Review before you sign
 subquestion: |
+  Go through this together and make sure every writer agrees.
+
   **Song:** ${ song_title }
 
   **Writers and shares**
@@ -655,14 +686,18 @@ subquestion: |
   - **${ writer.name.full() }: ${ writer.share }%.** Wrote ${ comma_and_list(writer.contribution_types.true_values()) }. "${ single_paragraph(writer.contribution_statement) }"
   % endfor
 
-  **Saying yes to uses of the song**
+  **Licensing the song**
 
   % if license_rule == "all":
-  The big uses need a yes from every writer. Any writer can approve smaller uses.
+  All co-owners must give permission for a non-exclusive license.
   % else:
-  Any writer can approve a non-exclusive use. Only an exclusive deal needs everyone.
+  Any co-owner can give permission for a non-exclusive license without asking the others.
   % endif
 
+  % if license_extra_rules:
+  Additional rules you agreed on: ${ single_paragraph(license_extra_rules) }
+
+  % endif
   **Registering the song**
 
   % if registration_rule == "one":
@@ -681,7 +716,19 @@ subquestion: |
 
   ${ action_button_html(url_action('review_songwriter_split_sheet'), label='Change something', color='secondary', size='md') }
 
-  Next, each writer signs on this screen, one at a time. On a video call, the person sharing their screen can give each writer remote control so they can sign.
+  Next, you'll choose how to sign: on this screen, or on a printed copy.
+---
+id: how to sign
+question: |
+  How do you want to sign?
+subquestion: |
+  Every writer signs the same way.
+fields:
+  - no label: signing_method
+    datatype: radio
+    choices:
+      - "Sign on this screen now. Each writer signs here, one at a time. On a video call, the person sharing their screen can give each writer remote control.": screen
+      - "Print it and sign by hand. Each writer signs and dates the printed copy.": paper
 ---
 id: writer signature
 question: |
@@ -705,19 +752,30 @@ code: |
 code: |
   writer_emails = comma_and_list([w.email for w in users])
   signed_split_sheet = al_user_bundle.as_pdf(key='final')
-  copies_emailed = send_email(to=[w.email for w in users], template=split_sheet_email, attachments=[signed_split_sheet])
+  next_steps_guide = songwriter_next_steps_attachment.as_pdf(key='final')
+  copies_emailed = send_email(to=[w.email for w in users], template=split_sheet_email, attachments=[signed_split_sheet, next_steps_guide])
 ---
 template: split_sheet_email
 subject: |
-  Signed split sheet for "${ song_title }"
+  ${ "Signed split sheet" if signing_method == "screen" else "Split sheet to print and sign" } for "${ song_title }"
 content: |
   Hello,
 
+  % if signing_method == "screen":
   Attached is the signed Songwriter Split Sheet for "${ song_title }".
 
   It was signed by ${ comma_and_list(users.complete_elements()) } on ${ signed_stamp }. Reference: ${ document_reference }.
 
   Keep this email. It is your record of who wrote the song and what share each writer owns. Every writer received this same copy.
+  % else:
+  Attached is the Songwriter Split Sheet for "${ song_title }". It has not been signed yet.
+
+  It was prepared by ${ comma_and_list(users.complete_elements()) } on ${ signed_stamp }. Reference: ${ document_reference }.
+
+  To finish, print it and have every writer sign and date it by hand. Then give every writer a copy of the signed pages. Every writer received this same copy.
+  % endif
+
+  A Next Steps guide is attached too. It explains what to get in writing before anyone records, mixes, or masters the song.
 
   This message was sent by an automated tool. It is legal information, not legal advice.
 ---
@@ -754,12 +812,12 @@ review:
       % endif
   - Edit: license_rule
     button: |
-      **Saying yes to uses of the song**
+      **Licensing the song**
 
       % if license_rule == "all":
-      The big uses need every writer
+      All co-owners must give permission
       % else:
-      Any writer can approve a non-exclusive use
+      Any co-owner can give permission without asking the others
       % endif
   - Edit: registration_rule
     button: |
@@ -796,22 +854,43 @@ id: download songwriter_split_sheet
 event: songwriter_split_sheet_download
 back button: False
 question: |
+  % if signing_method == "screen":
   Signed. Your split sheet is done.
+  % else:
+  Your split sheet is ready to print and sign
+  % endif
 subquestion: |
+  % if signing_method == "screen":
   % if copies_emailed:
   A signed copy was emailed to every writer: ${ writer_emails }.
   % else:
-  The email could not be sent. Download the document below and send it to every writer yourself.
+  The email could not be sent. Download the documents below and send them to every writer yourself.
   % endif
 
   - **Signed:** ${ signed_stamp }
   - **Reference:** ${ document_reference }
 
-  Download a copy now as well, and keep it somewhere safe.
+  Download your copies now as well, and keep them somewhere safe.
+  % else:
+  **It is not signed yet.** To finish:
 
-  ${ al_user_bundle.download_list_html() }
+  1. Download and print the split sheet below.
+  2. Have every writer sign and date it by hand.
+  3. Give every writer a copy of the signed pages. A scan or clear photos of every page will do.
 
-  ${ al_user_bundle.send_button_html(show_editable_checkbox=False) }
+  % if copies_emailed:
+  A copy to print was also emailed to every writer: ${ writer_emails }.
+  % else:
+  The email could not be sent. Download the documents below and send them to every writer yourself.
+  % endif
+
+  - **Prepared:** ${ signed_stamp }
+  - **Reference:** ${ document_reference }
+  % endif
+
+  ${ al_final_bundle.download_list_html(include_zip=False) }
+
+  ${ al_final_bundle.send_button_html(show_editable_checkbox=False) }
 
   **What to do next**
 
@@ -829,6 +908,18 @@ objects:
 template: songwriter_split_sheet_attachment_title
 content: |
   Songwriter split sheet
+---
+objects:
+  - songwriter_next_steps_attachment: ALDocument.using(filename="songwriter_next_steps", title="Next Steps guide", enabled=True, has_addendum=False)
+---
+objects:
+  - al_final_bundle: ALDocumentBundle.using(elements=[songwriter_split_sheet_attachment, songwriter_next_steps_attachment], filename="songwriter_documents", enabled=True, title="Your documents")
+---
+attachment:
+  name: next steps guide
+  filename: songwriter_next_steps
+  variable name: songwriter_next_steps_attachment[i]
+  docx template file: songwriter_next_steps.docx
 ---
 template: al_user_bundle_title
 content: |
