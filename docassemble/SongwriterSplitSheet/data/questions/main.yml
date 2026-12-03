@@ -88,7 +88,7 @@ sections:
   - the_writers: The writers
   - contributions: Who wrote what
   - shares: Shares
-  - decisions: Decisions
+  - decisions: Licensing
   - signing: Sign
 ---
 #################### Interview order #####################
@@ -183,7 +183,7 @@ terms:
 question: |
   So, you wrote a song together!
 subquestion: |
-  This tool helps you document **authorship and copyright ownership** of your song.
+  This tool helps two or more musicians document **authorship and copyright ownership** of a song they wrote together.
 
   Together, you'll put in writing:
 
@@ -314,7 +314,7 @@ question: |
 subquestion: |
   **Copyright protection begins automatically when you first write down or record your original music or lyrics.** Even a voice memo on your phone counts.
 
-  You do not need to register your song for copyright protection to begin. **However, registering your song with the U.S. Copyright Office creates a public record of your copyright claim and gives you important legal benefits if someone uses your song without permission.**
+  You do not need to register your song for copyright protection to begin. **However, registering your song with the [U.S. Copyright Office](https://eservice.eco.loc.gov/) creates a public record of your copyright claim and gives you important legal benefits if someone uses your song without permission.**
 ---
 id: song information
 need:
@@ -325,11 +325,6 @@ question: |
 fields:
   - label: Song title
     field: song_title
-    label above field: True
-  - label: Other titles (if any)
-    field: song_alternate_titles
-    required: False
-    hint: Previous or working titles
     label above field: True
   - label: Date you first wrote down or recorded any part of the song
     field: session_date
@@ -348,11 +343,6 @@ fields:
     datatype: date
     max: ${ today().format("yyyy-MM-dd") }
     under text: An approximate date is fine. 
-    label above field: True
-  - label: Where did you write the song?
-    field: session_place
-    required: False
-    hint: City, studio, online, or multiple locations
     label above field: True
 validation code: |
   if song_finished_date and song_finished_date < session_date:
@@ -578,7 +568,11 @@ question: |
 subquestion: |
   Giving someone permission to use your song is called **licensing**.
 
+  A license can be either **non-exclusive** or **exclusive**.
+
   **Joint authors are considered co-owners of the copyright in the song** (unless they transfer their ownership rights to someone else.)
+
+  Depending on the type of license, one co-owner may give permission on their own, or all co-owners may need to agree.
 
   <div class="card mb-3">
   <div class="card-body">
@@ -596,7 +590,6 @@ subquestion: |
   </div>
   </div>
 
-  You can agree to stricter rules about who can license your song.
 ---
 id: licensing rule
 need:
@@ -607,7 +600,7 @@ subquestion: |
   Decide who can give others permission to use your song under a {non-exclusive license}.
 terms:
   non-exclusive license: |
-    You give someone permission to use your song, but others can still receive the same permission.
+    You give a person or a business permission to use your song, but other people or businesses can still receive the same permission.
   exclusive license: |
     You give a person or business permission to use your song in a particular way. No one else, including you, can use the song in that same way for the duration of the license.
 fields:
@@ -668,11 +661,11 @@ subquestion: |
 
   **What you sign today covers the song only.**
 
-  Along with your signed split sheet agreement, you'll get a **Next Steps** guide. It shows what to get in writing from anyone who records, mixes, or masters this song, before you release it.
+  Along with your signed split sheet agreement, you'll get a **Next Steps** guide. It will explain who may own copyright in your sound recording and what to agree on in writing with the people who perform, produce, record, mix, or master your song.
 ---
 id: read aloud
 continue button field: read_aloud_done
-continue button label: We all agree
+continue button label: Next
 question: |
   Review before you sign
 subquestion: |
@@ -708,11 +701,11 @@ subquestion: |
 
   **Writing credit:** ${ credit_line }
 
-  **Read the full document.** This is exactly what you are about to sign.
+  **Click to Read the full document. It will open in another window.** This is exactly what you are about to sign.
 
   ${ al_user_bundle.as_pdf(key='preview') }
 
-  If anything is wrong, fix it now. After everyone signs, it cannot be changed here.
+  If anything is wrong, click **Change something** to make edits.
 
   ${ action_button_html(url_action('review_songwriter_split_sheet'), label='Change something', color='secondary', size='md') }
 
@@ -772,10 +765,10 @@ content: |
 
   It was prepared by ${ comma_and_list(users.complete_elements()) } on ${ signed_stamp }. Reference: ${ document_reference }.
 
-  To finish, print it and have every writer sign and date it by hand. Then give every writer a copy of the signed pages. Every writer received this same copy.
+  To finish, print one copy and have every writer sign and date that same copy by hand. Then give every writer a copy of the signed pages. Every writer received this same copy.
   % endif
 
-  A Next Steps guide is attached too. It explains what to get in writing before anyone records, mixes, or masters the song.
+  A Next Steps guide is attached too. It explains who may own copyright in your sound recording and what to agree on in writing with the people who perform, produce, record, mix, or master your song.
 
   This message was sent by an automated tool. It is legal information, not legal advice.
 ---
@@ -870,31 +863,33 @@ subquestion: |
   - **Signed:** ${ signed_stamp }
   - **Reference:** ${ document_reference }
 
-  Download your copies now as well, and keep them somewhere safe.
-  % else:
-  **It is not signed yet.** To finish:
+  **What to do next**
 
-  1. Download and print the split sheet below.
-  2. Have every writer sign and date it by hand.
-  3. Give every writer a copy of the signed pages. A scan or clear photos of every page will do.
+  1. Download your copies below and keep them somewhere safe.
+  2. Your **Next Steps** guide explains who may own copyright in your sound recording and what to agree on in writing with the people who perform, produce, record, mix, or master your song.
+  % else:
+  **It is not signed yet.**
 
   % if copies_emailed:
-  A copy to print was also emailed to every writer: ${ writer_emails }.
+  A copy to print was emailed to every writer: ${ writer_emails }.
   % else:
   The email could not be sent. Download the documents below and send them to every writer yourself.
   % endif
 
   - **Prepared:** ${ signed_stamp }
   - **Reference:** ${ document_reference }
+
+  **What to do next**
+
+  1. Download the split sheet below and print one copy.
+  2. Have every writer sign and date that same copy by hand.
+  3. Give every writer a copy of the signed pages. A scan or clear photos of every page will do.
+  4. Your **Next Steps** guide explains who may own copyright in your sound recording and what to agree on in writing with the people who perform, produce, record, mix, or master your song.
   % endif
 
   ${ al_final_bundle.download_list_html(include_zip=False) }
 
   ${ al_final_bundle.send_button_html(show_editable_checkbox=False) }
-
-  **What to do next**
-
-  Your **Next Steps** guide explains what to get in writing before anyone records, mixes, or masters this song.
 progress: 100
 ---
 #################### Documents #####################
